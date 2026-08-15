@@ -33,7 +33,7 @@ If QA or DAG validation finds issues, the pipeline loops back for refinement aut
 
 - **The Generation Contract.** Workspace rules do not reliably reach subagent contexts, so every delegation to a generator or validator carries a mandatory verbatim payload: the Canonical Tool List, the required frontmatter key set, the known-good MCP registry, the quality/enforcement floor, and the user's original request text. A validator that receives a delegation without the contract refuses with `missing_contract` instead of validating blind.
 
-- **Deterministic Guard Hooks.** The Destructive Action Barrier is not just prose: a `PreToolUse` hook (`.agents/hooks.json` + `.agents/hooks/block-destructive.py`) deterministically denies `rm -rf`, `mkfs`, force-pushes, SQL `DROP`s, and cloud resource deletions at the engine layer — the model cannot override a deny. Generated swarms ship the same dual layer with a domain-tailored pattern list.
+- **Guard Hooks (defense-in-depth, honestly scoped).** The Destructive Action Barrier is not just prose: a `PreToolUse` hook (`.agents/hooks.json` + `.agents/hooks/block-destructive.py`) denies `rm -rf`, `mkfs`, force-pushes, SQL `DROP`s, and cloud resource deletions — a deny the model cannot override on surfaces that fire hooks. Known limitation (live-verified on CLI v1.1.13): hooks do **not** fire in headless (`agy -p`) runs, where the permission engine's auto-deny is the binding layer — and `--dangerously-skip-permissions` bypasses both, so never run a swarm with that flag. Generated swarms ship the same dual layer with a domain-tailored pattern list plus this warning.
 
 - **Team, Not Product.** When you ask for a swarm that builds something, the generated agents are the development *team* (developer roles that implement AND test their own code, blackbox reviewers, docs writers) — never the product's own runtime components role-playing as agents. Ghost infrastructure, template stamping, and tool-wrapper agents are detected and rejected by the evaluation phase.
 
@@ -45,7 +45,7 @@ If QA or DAG validation finds issues, the pipeline loops back for refinement aut
 
 - **Tokenless Web Search.** Uses [duckduckgo-mcp-server](https://pypi.org/project/duckduckgo-mcp-server/) via `uvx`. No API keys, no rate limits, no cost.
 
-- **Strict QA.** The `qa-validator` checks frontmatter schemas against the official Antigravity spec, detects template stamping and unfilled variables, audits MCP scope (no `/`-rooted filesystem servers, no unverified packages), verifies manifesto fidelity, research capacity, environment feasibility, guard hooks (with a live smoke-test), and destructive-ops policy, runs dependency pre-flights (`uv`, `npx`), and validates directory structure before anything ships. The `prompt-evaluator` additionally audits measured anti-patterns (Rule 09): phase-chain rosters, missing single-agent justification, soft verifiers, and bloated or hollow prompts. The `dag-validator` enforces acyclicity, reachability, the 10-level subagent nesting cap, and verified tool identifiers.
+- **Strict QA.** The `qa-validator` checks frontmatter schemas against the official Antigravity spec, detects template stamping and unfilled variables, audits MCP scope (no `/`-rooted filesystem servers, no unverified packages), verifies manifesto fidelity, research capacity, environment feasibility, guard hooks (with a script-level smoke-test), and destructive-ops policy, runs dependency pre-flights (`uv`, `npx`), and validates directory structure before anything ships. The `prompt-evaluator` additionally audits measured anti-patterns (Rule 09): phase-chain rosters, missing single-agent justification, soft verifiers, and bloated or hollow prompts. The `dag-validator` enforces acyclicity, reachability, the 10-level subagent nesting cap, and verified tool identifiers.
 
 ## Agent Roster
 
@@ -75,7 +75,7 @@ If QA or DAG validation finds issues, the pipeline loops back for refinement aut
 
 ## 🚀 Quick Start
 
-SwarmForge is powered by the [Antigravity (`agy`)](https://antigravity.google) engine (CLI v1.1.8+ — markdown custom agents; note v1.1.7's breaking change: `subagent: false` agents no longer resolve as subagents; v1.1.8 changed nothing in the schema).
+SwarmForge is powered by the [Antigravity (`agy`)](https://antigravity.google) engine (CLI v1.1.7+ — markdown custom agents; note v1.1.7's breaking change: `subagent: false` agents no longer resolve as subagents). Doctrine last verified against CLI **v1.1.13** and the official docs on 2026-08-15, including live behavioral tests of the tool allowlist and hook layer.
 
 **1. Prerequisites:**
 
@@ -171,7 +171,7 @@ SwarmForge/
 All agents (both SwarmForge's own and any it generates) operate under 9 global rules. Safety-critical rules are always-on (frontmatter-free files auto-load as always-on); the rest activate via `trigger: model_decision` to keep context lean — and every rule stays under Antigravity's 12,000-character limit:
 
 1. **Web Search Mandatory** *(always on)* — No hallucinated packages, versions, or configs
-2. **Destructive Action Barrier** *(always on)* — No `rm -rf`, `DROP TABLE`, or cloud deletions without human approval; enforced by a deterministic `PreToolUse` deny hook plus `commandExecutionPolicy`, not just prose
+2. **Destructive Action Barrier** *(always on)* — No `rm -rf`, `DROP TABLE`, or cloud deletions without human approval; enforced by a `PreToolUse` deny hook (defense-in-depth; see the hooks limitation above) plus `commandExecutionPolicy` and least-privilege allowlists, not just prose
 3. **Agent-as-Code Standard** — Official Antigravity file formats, frontmatter schema, hooks doctrine, tier-based model routing
 4. **Prompt Injection Shield** *(always on)* — All external inputs treated as untrusted
 5. **Idempotency & State Safety** — Operations must be safe to re-run

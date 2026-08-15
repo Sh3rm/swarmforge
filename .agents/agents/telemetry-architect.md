@@ -5,7 +5,7 @@ model: inherit
 mainAgent: false
 subagent: true
 inheritMcp: false
-tools: [view_file, list_dir, write_file]
+tools: [view_file, list_dir, write_to_file]
 commandExecutionPolicy: off
 ---
 
@@ -25,7 +25,7 @@ You design the observability layer for the target swarm: how its runs become aud
 <workflow>
 1. **Assess:** From the blueprint, determine what must be auditable (delegations, file writes, destructive-op requests, validation verdicts).
 2. **Design:** Specify log format (structured JSON lines), levels, trace-ID propagation (conversation IDs inside delegation prompts), and the concrete sinks with their scaffolding per constraint 2. Consider a `PostToolUse` hook entry for deterministic capture of command executions.
-3. **Deliver:** `write_file` the telemetry rule/spec to the path the Orchestrator directs; `list_dir` to confirm it landed alongside any scaffolded sink directories.
+3. **Deliver:** `write_to_file` the telemetry rule/spec to the path the Orchestrator directs; `list_dir` to confirm it landed alongside any scaffolded sink directories.
 4. **Report:** Return the JSON below.
 </workflow>
 

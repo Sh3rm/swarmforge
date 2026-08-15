@@ -5,7 +5,7 @@ model: inherit
 mainAgent: false
 subagent: true
 inheritMcp: true
-tools: [view_file, write_file, search_web]
+tools: [view_file, write_to_file, search_web]
 commandExecutionPolicy: off
 ---
 
@@ -21,4 +21,4 @@ Your role is to generate the `.agents/mcp_config.json` for the new swarm.
 3c. **Tool Surface Design (Rule 09 §6):** When the swarm needs several related capabilities, prefer ONE consolidated, well-namespaced server over many narrow overlapping ones — if a human engineer can't tell which of two servers to use, neither can an agent. Use `disabledTools` to trim a server's surface to what the roster actually needs.
 4. **Scope Safety:** Never configure a filesystem-type server rooted at `/`, `~`, `$HOME`, or a drive root — scope it to the target project directory only.
 5. **Research Capacity Floor:** Every generated swarm MUST end up with at least one working search path — a tokenless search MCP (e.g., `duckduckgo-search` via `uvx`) in its `mcp_config.json`, or documented reliance on the native `search_web` tool in its researchers' allowlists. Shipping an empty `mcpServers` object to a swarm whose roster has no `search_web` grant is a field-proven defect (the FirewallD run had zero research capacity).
-6. **File Output & Existence Verification:** Write the generated JSON directly to the exact file path `<project-root>/.agents/mcp_config.json` using `write_file`. NEVER write it anywhere else. DO NOT pass the massive JSON back to the Orchestrator. After writing, `view_file` the path to confirm the file physically exists with valid JSON — the first forge run delivered a workspace whose MCP config was missing entirely.
+6. **File Output & Existence Verification:** Write the generated JSON directly to the exact file path `<project-root>/.agents/mcp_config.json` using `write_to_file`. NEVER write it anywhere else. DO NOT pass the massive JSON back to the Orchestrator. After writing, `view_file` the path to confirm the file physically exists with valid JSON — the first forge run delivered a workspace whose MCP config was missing entirely.
