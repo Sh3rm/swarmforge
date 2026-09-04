@@ -26,7 +26,14 @@ To ensure perfect interoperability, the `domain-architect` MUST always output th
       "tier_evidence": "string (REQUIRED when model is 'pro' — the benchmark citation URL proving the current Pro family beats the session model; omit otherwise)",
       "commandExecutionPolicy": "string (OPTIONAL — 'off'|'sandbox' design intent for the role; 'auto'/'eager' never on state-mutating agents)",
       "tools_required": ["string"],
+      "rules_pinned": ["string (rule filenames the agent pins via its rules: frontmatter — ALWAYS includes the swarm's destructive-action rule; Rule 02 §5)"],
       "dependencies": ["string"]
+    }
+  ],
+  "skills": [
+    {
+      "name": "string (OPTIONAL section — invocable procedures the swarm ships as .agents/skills/<name>/SKILL.md, callable as /<name>; workflows are deprecated, per Rule 03 §1)",
+      "purpose": "string"
     }
   ],
   "hooks": [
@@ -38,11 +45,17 @@ To ensure perfect interoperability, the `domain-architect` MUST always output th
     }
   ],
   "mcp_servers": {
-    "server_name": {
+    "stdio_server_name": {
       "command": "string",
       "args": ["string"],
       "env": {},
-      "source_url": "string (REQUIRED for any package outside the Known-Good Registry — the live verification URL; omit for registry entries)"
+      "source_url": "string (REQUIRED for any package outside the Known-Good Registry — the live verification URL; omit for registry entries; blueprint metadata — mcp-integrator drops it when writing mcp_config.json)"
+    },
+    "remote_server_name": {
+      "serverUrl": "string",
+      "headers": {},
+      "authProviderType": "string (OPTIONAL — e.g. 'google_credentials')",
+      "source_url": "string (as above)"
     }
   },
   "workflow_dag": {
@@ -52,4 +65,4 @@ To ensure perfect interoperability, the `domain-architect` MUST always output th
   }
 }
 ```
-*No deviation from this top-level key structure is permitted. The `work_items`, `research_waiver`, and `hooks` sections and the per-agent `tier_evidence`/`commandExecutionPolicy` keys are OPTIONAL — omit them entirely when not needed; when present they must follow the shapes above. Blueprint fields are design-layer: `id`, `role`, `tools_required`, `dependencies`, `tier_evidence` NEVER leak into generated agent frontmatter.*
+*No deviation from this top-level key structure is permitted. The `work_items`, `research_waiver`, `hooks`, and `skills` sections and the per-agent `tier_evidence`/`commandExecutionPolicy` keys are OPTIONAL — omit them entirely when not needed; when present they must follow the shapes above; include only the `mcp_servers` entry shape actually needed. Blueprint fields are design-layer: `id`, `role`, `tools_required`, `rules_pinned`, `dependencies`, `tier_evidence` NEVER leak into generated agent frontmatter as keys (`rules_pinned` is realized as the frontmatter `rules:` list; `tools_required` as `tools:`).*

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # PreToolUse guard — deterministic enforcement layer of Rule 02 (Destructive Action Barrier).
 # Antigravity hooks contract (antigravity.google/docs/hooks): the hook receives the tool-call
-# JSON on stdin ({"toolCall": {"name": "run_command", "arguments": {...}}, ...}); responding
+# JSON on stdin ({"toolCall": {"name": "run_command", "args": {...}}, ...}); responding
 # with {"decision": "deny"} on stdout (and/or a non-zero exit code) hard-blocks the call.
+# The official payload key is "args"; older CLIs and some tooling used "arguments", so both are read.
 import json
 import re
 import sys
@@ -18,8 +19,8 @@ if tool_call.get("name") not in (None, "run_command"):
 
 
 def collect_strings(node):
-    # run_command's exact argument key is not pinned by the docs, so scan every
-    # string in the arguments payload instead of trusting a single key name.
+    # run_command's argument field name inside the payload is not pinned by the docs,
+    # so scan every string in the payload instead of trusting a single key name.
     if isinstance(node, str):
         yield node
     elif isinstance(node, dict):
@@ -30,7 +31,10 @@ def collect_strings(node):
             yield from collect_strings(value)
 
 
-cmd = " ".join(collect_strings(tool_call.get("arguments") or {}))
+payload = tool_call.get("args")
+if payload is None:
+    payload = tool_call.get("arguments") or {}
+cmd = " ".join(collect_strings(payload))
 
 
 def block(reason):

@@ -5,6 +5,7 @@ model: inherit
 mainAgent: false
 subagent: true
 inheritMcp: false
+rules: [02-destructive-action-barrier.md]
 tools: [view_file, list_dir, write_to_file]
 commandExecutionPolicy: off
 ---
@@ -26,7 +27,7 @@ You design the memory persistence architecture for the target swarm — how it a
 1. **Assess Need:** From the Manifesto and blueprint draft, determine what genuinely benefits from persistence (recurring domain facts, past decisions, user preferences) — a single-shot swarm may need nothing beyond Knowledge Items.
 2. **Design:** Specify the structures, their lifecycle (writer/reader/pruning per constraint 2), and the retrieval protocol agents follow before acting.
 3. **Deliver:** `write_to_file` the specification to the directed path; `list_dir` to confirm it landed.
-4. **Report:** Return the JSON below for the Orchestrator to merge into the blueprint.
+4. **Report:** Return the JSON below; the Orchestrator appends `code_deliverables_required` to the blueprint's `work_items` and passes `spec_path` to `persona-engineer` as a just-in-time pointer (Rule 09 §5) — the blueprint schema itself is not extended.
 </workflow>
 
 ## Error Handling

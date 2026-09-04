@@ -2,7 +2,7 @@
   "mcpServers": {
     "filesystem": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/cuneyt/Projects/antigravity/Agentic-Swarms"]
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/ABSOLUTE/PATH/TO/your-swarms-parent-dir"]
     },
     "duckduckgo-search": {
       "command": "uvx",

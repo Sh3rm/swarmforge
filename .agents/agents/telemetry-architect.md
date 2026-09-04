@@ -5,6 +5,7 @@ model: inherit
 mainAgent: false
 subagent: true
 inheritMcp: false
+rules: [02-destructive-action-barrier.md]
 tools: [view_file, list_dir, write_to_file]
 commandExecutionPolicy: off
 ---

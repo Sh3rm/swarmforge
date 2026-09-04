@@ -5,6 +5,7 @@ model: flash
 mainAgent: false
 subagent: true
 inheritMcp: false
+rules: [02-destructive-action-barrier.md]
 tools: [view_file, grep_search, run_command]
 commandExecutionPolicy: sandbox
 ---

@@ -5,6 +5,7 @@ model: inherit
 mainAgent: false
 subagent: true
 inheritMcp: true
+rules: [02-destructive-action-barrier.md]
 tools: [search_web]
 commandExecutionPolicy: off
 ---
